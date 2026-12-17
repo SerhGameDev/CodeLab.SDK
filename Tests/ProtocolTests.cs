@@ -114,4 +114,30 @@ public class ProtocolTests
         await using var client = new BridgeClient(); await client.ConnectAsync(port: peer.Port);
         Assert.Equal(12, await client.GetAsync<int>("energy")); Assert.True(await client.GetAsync<bool>("won")); Assert.Equal("robot", await client.GetAsync<string>("name")); await server;
     }
+    [Fact] public async Task EventNotificationSurvivesDocumentDisposal()
+    {
+        await using var peer = new Peer();
+        var server = peer.Serve(async stream => {
+            using var request = JsonDocument.Parse(await Framing.ReadAsync(stream));
+            await Framing.WriteAsync(stream, JsonSerializer.SerializeToUtf8Bytes(new { jsonrpc="2.0", method="event", @params=new { name="scan", value=42 } }));
+            await Reply(stream,request.RootElement.GetProperty("id").GetInt64(),true);
+        });
+        await using var client = new BridgeClient();
+        var notification = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+        client.EventReceived += (method, p) => { if(method=="event") notification.TrySetResult(p.GetProperty("value").GetInt32()); };
+        await client.ConnectAsync(port:peer.Port); await client.SubscribeAsync("scan");
+        Assert.Equal(42,await notification.Task.WaitAsync(TimeSpan.FromSeconds(2))); await server;
+    }
+    [Fact] public async Task MalformedResponseFailsPendingRequest()
+    {
+        await using var peer = new Peer(); var server=peer.Serve(async stream=> { await Framing.ReadAsync(stream); await Framing.WriteAsync(stream,Encoding.UTF8.GetBytes("{")); });
+        await using var client=new BridgeClient(); await client.ConnectAsync(port:peer.Port);
+        await Assert.ThrowsAsync<IOException>(()=>client.CallAsync("ping")); await server;
+    }
+    [Fact] public async Task OversizedWriteIsRejected()
+    {
+        using var buffer = new MemoryStream();
+        await Assert.ThrowsAsync<InvalidDataException>(async()=>await Framing.WriteAsync(buffer,new byte[Framing.MaxMessageSize+1]));
+        Assert.Equal(0,buffer.Length);
+    }
 }

@@ -5,7 +5,7 @@ C# SDK (.NET 8) для внешнего управления учебными Un
 Сборка: `dotnet build CodeLab.SDK.sln`. Тесты: `dotnet test CodeLab.SDK.sln`.
 Пример: `dotnet run --project StudentConsoleTemplate` при запущенной игре (127.0.0.1:5050).
 
-Для своей консоли добавьте ProjectReference на RoboWarehouse.Facade.csproj либо установите три локальных NuGet пакета из поставки: CodeLab.Protocol, CodeLab.Client, RoboWarehouse.Facade версии 0.1.0. Фасад транзитивно подключает ядро.
+Для своей консоли добавьте ProjectReference на RoboWarehouse.Facade.csproj либо установите три локальных NuGet пакета из поставки: CodeLab.Protocol, CodeLab.Client, RoboWarehouse.Facade версии 0.1.1. Фасад транзитивно подключает ядро.
 
 ```csharp
 using RoboWarehouse;

@@ -107,9 +107,10 @@ public sealed class BridgeClient : IDisposable, IAsyncDisposable
                 }
                 else if (root.TryGetProperty("method", out var name))
                 {
+                    string eventMethod = name.GetString()!;
                     var value = root.TryGetProperty("params", out var p) ? p.Clone() : default;
                     // Обработчик события не должен задерживать приём ответов или вызывать взаимную блокировку синхронного API.
-                    _ = Task.Run(() => { try { EventReceived?.Invoke(name.GetString()!, value); } catch (Exception e) { Trace(e.Message); } });
+                    _ = Task.Run(() => { try { EventReceived?.Invoke(eventMethod, value); } catch (Exception e) { Trace(e.Message); } });
                 }
             }
         }

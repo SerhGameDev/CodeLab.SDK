@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Authors>CodeLab</Authors>
     <Description>SDK для управления учебными играми CodeLab из внешнего C# приложения</Description>
     <RepositoryUrl>https://github.com/SerhGameDev/CodeLab.SDK</RepositoryUrl>
